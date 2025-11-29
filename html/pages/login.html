@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Questify</title>
+    <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body class="bg-slate-950 text-white">
+    <div class="min-h-screen flex items-center justify-center px-4">
+        <div class="mx-auto flex w-full max-w-5xl flex-col gap-8 md:flex-row">
+            <!-- Login Form Section -->
+            <section class="glass-panel flex-1 rounded-3xl border border-white/10 p-6 text-white shadow-2xl md:p-10">
+                <p class="text-sm uppercase tracking-[0.3em] text-white/50">Welcome back</p>
+                <h1 class="mt-2 text-3xl font-semibold text-white md:text-4xl">Sign in to Questify</h1>
+                <p class="mt-4 text-sm text-white/60">
+                    Your personalized hub for communities, questions, and real-time chat.
+                </p>
+
+                <form class="mt-8 space-y-5" id="loginForm">
+                    <div>
+                        <label class="text-sm text-white/70" for="email">Email address</label>
+                        <input
+                            id="email"
+                            type="email"
+                            class="mt-2 w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-white focus:border-purple-400 focus:outline-none"
+                            placeholder="name@example.com"
+                            required
+                        />
+                    </div>
+
+                    <div>
+                        <label class="text-sm text-white/70" for="password">Password</label>
+                        <div class="mt-2 flex items-center rounded-2xl border border-white/10 bg-white/5 pr-2 focus-within:border-purple-400">
+                            <input
+                                id="password"
+                                type="password"
+                                class="w-full bg-transparent px-4 py-3 text-white focus:outline-none"
+                                placeholder="••••••••"
+                                required
+                            />
+                            <button type="button" class="text-white/50 hover:text-white" id="togglePassword">
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between">
+                        <label class="flex items-center gap-2">
+                            <input type="checkbox" class="rounded" checked id="rememberMe" />
+                            <span class="text-sm text-white/60">Remember me</span>
+                        </label>
+                        <a href="forgot-password.html" class="text-sm text-purple-400 hover:text-purple-300">Forgot password?</a>
+                    </div>
+
+                    <button type="submit" class="w-full rounded-2xl bg-gradient-to-r from-purple-500 to-pink-500 py-3 font-semibold text-white shadow-glow transition hover:translate-y-[-2px]">
+                        Sign in
+                    </button>
+
+                    <div id="errorMessage" class="text-red-400 text-sm hidden"></div>
+                </form>
+
+                <div class="mt-6 text-center">
+                    <p class="text-sm text-white/60">Don't have an account? <a href="signup.html" class="text-purple-400 hover:text-purple-300 font-semibold">Sign up</a></p>
+                </div>
+            </section>
+
+            <!-- Social Auth Section -->
+            <section class="flex-1 rounded-3xl border border-white/10 bg-white/5 p-6 text-white shadow-2xl md:p-10 flex flex-col justify-center">
+                <p class="text-sm uppercase tracking-[0.3em] text-white/50 mb-6">Or continue with</p>
+                <div class="space-y-3">
+                    <button class="w-full rounded-2xl border border-white/10 bg-white/5 py-3 text-sm font-semibold text-white hover:bg-white/10 transition flex items-center justify-center gap-2" data-provider="google">
+                        <span>🔵</span> Continue with Google
+                    </button>
+                    <button class="w-full rounded-2xl border border-white/10 bg-white/5 py-3 text-sm font-semibold text-white hover:bg-white/10 transition flex items-center justify-center gap-2" data-provider="github">
+                        <span>⚫</span> Continue with GitHub
+                    </button>
+                    <button class="w-full rounded-2xl border border-white/10 bg-white/5 py-3 text-sm font-semibold text-white hover:bg-white/10 transition flex items-center justify-center gap-2" data-provider="discord">
+                        <span>💜</span> Continue with Discord
+                    </button>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script src="../assets/scripts.js"></script>
+    <script>
+        // Login specific functionality
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            try {
+                // Call your backend login endpoint
+                const response = await fetch('http://localhost:3001/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password }),
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    localStorage.setItem('authToken', data.token);
+                    window.location.href = 'home.html';
+                } else {
+                    document.getElementById('errorMessage').textContent = 'Invalid credentials';
+                    document.getElementById('errorMessage').classList.remove('hidden');
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+            }
+        });
+
+        // Social login handlers
+        document.querySelectorAll('[data-provider]').forEach(btn => {
+            btn.addEventListener('click', async (e) => {
+                const provider = e.currentTarget.dataset.provider;
+                try {
+                    // Redirect to your backend OAuth endpoint
+                    window.location.href = `http://localhost:3001/api/auth/oauth/${provider}`;
+                } catch (error) {
+                    console.error('Social login error:', error);
+                }
+            });
+        });
+
+        // Toggle password visibility
+        document.getElementById('togglePassword').addEventListener('click', () => {
+            const input = document.getElementById('password');
+            input.type = input.type === 'password' ? 'text' : 'password';
+        });
+    </script>
+</body>
+</html>
